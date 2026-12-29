@@ -13,23 +13,10 @@ jobs:
       - name: Checkout Source
         uses: actions/checkout@v4
 
-      - name: Unzip Project if Needed
+      - name: Locate and Grant Permission For Gradlew
         run: |
-          if [ -f "BlackKeyboard_Fixed.zip" ]; then
-            unzip -o BlackKeyboard_Fixed.zip -d extracted_project
-            cp -r extracted_project/* .
-            rm -rf extracted_project BlackKeyboard_Fixed.zip
-          fi
-
-      - name: Setup JDK
-        uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-          cache: gradle
-
-      - name: Grant Execute Permission For Gradlew
-        run: chmod +x gradlew
+          find . -name "gradlew" -exec chmod +x {} +
 
       - name: Build Signed Bundle
         run: ./gradlew :app:bundleRelease
+        

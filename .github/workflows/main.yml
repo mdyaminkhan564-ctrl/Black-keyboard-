@@ -1,0 +1,35 @@
+name: Build Play Store AAB
+
+on:
+
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source
+        uses: actions/checkout@v4
+
+      - name: Unzip Project if Needed
+        run: |
+          if [ -f "BlackKeyboard_Fixed.zip" ]; then
+            unzip -o BlackKeyboard_Fixed.zip -d extracted_project
+            cp -r extracted_project/* .
+            rm -rf extracted_project BlackKeyboard_Fixed.zip
+          fi
+
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Grant Execute Permission For Gradlew
+        run: chmod +x gradlew
+
+      - name: Build Signed Bundle
+        run: ./gradlew :app:bundleRelease
